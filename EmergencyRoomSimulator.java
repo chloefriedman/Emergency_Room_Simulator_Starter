@@ -13,6 +13,8 @@ public class EmergencyRoomSimulator {
         List<TreatmentRecord> completed = new ArrayList<>();
         int nextArrivalIndex = 0;
         int currentMinutes = arrivals.isEmpty() ? 0 : arrivals.get(0).getArrivalMinutes();
+        //if arrivals is empty, sets clock to 0 (midnight) otherwise sets it to the arrival time
+        //of the first patient
 
         // TODO 2: Complete the simulation.
         // Keep going while there are unarrived patients OR waiting patients.
@@ -20,7 +22,27 @@ public class EmergencyRoomSimulator {
         // Add every patient whose arrival is <= currentMinutes to waiting.
         // Select ONE patient (highest urgency), record start/end, advance clock.
         // Treatments are NEVER interrupted by a later arrival.
-
+        while(!waiting.isEmpty() || completed.size() != arrivals.size())
+        {
+            for(Patient p : arrivals)
+            {
+                if (p.getArrivalMinutes() <= currentMinutes)
+                {
+                    //check to make sure patients from arrivals aren't added back into waiting if
+                    //they have been removed and treated
+                    if(!waiting.contains(p))
+                    {
+                        waiting.add(p);
+                    }
+                }
+            }
+            //removes highest priority patient, records their treatment record, and adds them to completed
+            // then advances clock
+            Patient current = waiting.poll();
+            TreatmentRecord currentsRecord = new TreatmentRecord(current, currentMinutes, (currentMinutes + current.getDurationMinutes()));
+            completed.add(currentsRecord);
+            currentMinutes += current.getDurationMinutes();
+        }
         return completed;
     }
 
