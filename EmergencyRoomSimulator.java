@@ -33,6 +33,7 @@ public class EmergencyRoomSimulator {
                     if(!waiting.contains(p))
                     {
                         waiting.add(p);
+                        nextArrivalIndex++;
                     }
                 }
             }
@@ -54,12 +55,50 @@ public class EmergencyRoomSimulator {
         // TreatmentRecord.getWaitMinutes() already calculates waiting time.
         // For each treatment, show patient ID/name, urgency,
         // arrival time, treatment start/end, and minutes spent waiting.
-        System.out.println("Treatment report not yet implemented.");
+        if(completed.size() == 0)
+        {
+            System.out.println("No patients treated");
+        }
+        else
+        {
+            for(TreatmentRecord currRecord : completed)
+            {
+                Patient currPatient = currRecord.getPatient();
+                System.out.println("Patient ID: " + currPatient.getId());
+                System.out.println("Urgency/Priority: " + currPatient.getPriority());
+                System.out.println("Arrival Time: " + Patient.formatTime(currPatient.getArrivalMinutes()));
+                System.out.println("Treatment Start Time: " + Patient.formatTime(currRecord.getStartMinutes()));
+                System.out.println("Treatment End Time: " + Patient.formatTime(currRecord.getEndMinutes()));
+                System.out.println("Minutes spent waiting for treatment: " + currRecord.getWaitMinutes());
+                System.out.println("---------------------------");
+            }
+        }
+
     }
 
     /** Print total treated, average wait (minutes), and longest wait (minutes). */
-    public static void printSummary(List<TreatmentRecord> completed) {
-        // TODO 4: Handle an empty completed list without dividing by zero.
-        System.out.println("Summary not yet implemented.");
+    public static void printSummary(List<TreatmentRecord> completed)
+    {
+        if(completed.size() == 0)
+        {
+            System.out.println("No patients treated yet");
+        }
+        else
+        {
+            int longestTime = -20;
+            int total = 0;
+            for(TreatmentRecord current : completed)
+            {
+                if(current.getWaitMinutes() > longestTime)
+                {
+                    longestTime = current.getWaitMinutes();
+                    total += current.getWaitMinutes();
+                }
+            }
+            System.out.println("Total patients treated: " + completed.size());
+            System.out.println("Average wait time " + (total/completed.size()));
+            System.out.println("Longest waiting time in minutes " + longestTime);
+        }
     }
+
 }
