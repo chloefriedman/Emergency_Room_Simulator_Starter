@@ -22,6 +22,7 @@ public class EmergencyRoomSimulator {
         // Add every patient whose arrival is <= currentMinutes to waiting.
         // Select ONE patient (highest urgency), record start/end, advance clock.
         // Treatments are NEVER interrupted by a later arrival.
+        boolean treated = false;
         while(!waiting.isEmpty() || completed.size() != arrivals.size())
         {
             for(Patient p : arrivals)
@@ -39,10 +40,19 @@ public class EmergencyRoomSimulator {
             }
             //removes highest priority patient, records their treatment record, and adds them to completed
             // then advances clock
-            Patient current = waiting.poll();
-            TreatmentRecord currentsRecord = new TreatmentRecord(current, currentMinutes, (currentMinutes + current.getDurationMinutes()));
-            completed.add(currentsRecord);
-            currentMinutes += current.getDurationMinutes();
+            if(waiting.peek() != null)
+            {
+                treated = true;
+                 Patient current = waiting.poll();
+                TreatmentRecord currentsRecord = new TreatmentRecord(current, currentMinutes, (currentMinutes + current.getDurationMinutes()));
+                completed.add(currentsRecord);
+                currentMinutes += current.getDurationMinutes();
+            }
+            else
+            {
+                treated = false;
+            }
+           
         }
         return completed;
     }

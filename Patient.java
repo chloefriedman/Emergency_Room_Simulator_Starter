@@ -34,22 +34,37 @@ public class Patient implements Comparable<Patient> {
         int otherPriority = other.getPriority();
         if(priority == otherPriority)
         {
-            if(id.compareTo(other.getId()) > 0)
+            if(arrivalMinutes == other.getArrivalMinutes())
             {
-                return 1;
+                if(id.compareTo(other.getId()) > 0)
+                {
+                    return 1;
+                }
+                else
+                {
+                    return -1;
+                }
             }
             else
             {
-                return -1;
+                if(arrivalMinutes < other.getArrivalMinutes())
+                {
+                    return -1;
+                }
+                else
+                {
+                    return 1;
+                }
             }
+           
         }
         else if (priority < otherPriority)
         {
-            return 1;
+            return -1;
         }
         else 
         {
-            return -1;
+            return 1;
         }
     }
 
