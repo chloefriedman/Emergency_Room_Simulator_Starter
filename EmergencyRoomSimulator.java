@@ -23,34 +23,27 @@ public class EmergencyRoomSimulator {
         // Select ONE patient (highest urgency), record start/end, advance clock.
         // Treatments are NEVER interrupted by a later arrival.
         boolean treated = false;
-        while(!waiting.isEmpty() || completed.size() != arrivals.size())
+        while(!waiting.isEmpty() || nextArrivalIndex < arrivals.size())
         {
-            for(Patient p : arrivals)
+            
+            //prevent null exception for the last index in arrivals even though checked in big loop
+            while(nextArrivalIndex < arrivals.size() && arrivals.get(nextArrivalIndex).getArrivalMinutes() <= currentMinutes)
             {
-                if (p.getArrivalMinutes() <= currentMinutes)
-                {
-                    //check to make sure patients from arrivals aren't added back into waiting if
-                    //they have been removed and treated
-                    if(!waiting.contains(p))
-                    {
-                        waiting.add(p);
-                        nextArrivalIndex++;
-                    }
-                }
+                waiting.add(arrivals.get(nextArrivalIndex));
+                nextArrivalIndex++;
             }
             //removes highest priority patient, records their treatment record, and adds them to completed
             // then advances clock
             if(waiting.peek() != null)
             {
-                treated = true;
-                 Patient current = waiting.poll();
+                Patient current = waiting.poll();
                 TreatmentRecord currentsRecord = new TreatmentRecord(current, currentMinutes, (currentMinutes + current.getDurationMinutes()));
                 completed.add(currentsRecord);
                 currentMinutes += current.getDurationMinutes();
             }
             else
             {
-                treated = false;
+                currentMinutes = arrivals.get(nextArrivalIndex).getArrivalMinutes();
             }
            
         }
@@ -67,7 +60,7 @@ public class EmergencyRoomSimulator {
         // arrival time, treatment start/end, and minutes spent waiting.
         if(completed.size() == 0)
         {
-            System.out.println("No patients treated");
+            System.out.println("No patient history");
         }
         else
         {
@@ -91,7 +84,7 @@ public class EmergencyRoomSimulator {
     {
         if(completed.size() == 0)
         {
-            System.out.println("No patients treated yet");
+            System.out.println("No patient statistics");
         }
         else
         {
@@ -102,12 +95,12 @@ public class EmergencyRoomSimulator {
                 if(current.getWaitMinutes() > longestTime)
                 {
                     longestTime = current.getWaitMinutes();
-                    total += current.getWaitMinutes();
                 }
+                total += current.getWaitMinutes();
             }
             System.out.println("Total patients treated: " + completed.size());
-            System.out.println("Average wait time " + (total/completed.size()));
-            System.out.println("Longest waiting time in minutes " + longestTime);
+            System.out.println("Average wait time: " + (total/completed.size()) + " minutes");
+            System.out.println("Longest waiting time: " + longestTime + " minutes");
         }
     }
 
